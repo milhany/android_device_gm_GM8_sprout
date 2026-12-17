@@ -124,6 +124,7 @@ BOARD_BUILD_SYSTEM_ROOT_IMAGE := true
 BOARD_ROOT_EXTRA_SYMLINKS += /mnt/vendor/persist:persist
 # The modem and DSP partitions are mounted under vendor; keep legacy aliases.
 BOARD_ROOT_EXTRA_SYMLINKS += /vendor/firmware_mnt:firmware /vendor/dsp:dsp
+BOARD_ROOT_EXTRA_SYMLINKS += /vendor/bt_firmware:bt_firmware
 
 BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 3221225472

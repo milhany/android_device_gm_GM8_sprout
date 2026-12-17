@@ -5,3 +5,4 @@
 # Root symlinks only; the mounted vendor files retain their own labels.
 /firmware    -l    u:object_r:rootfs:s0
 /dsp         -l    u:object_r:rootfs:s0
+/bt_firmware -l    u:object_r:rootfs:s0

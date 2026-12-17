@@ -36,8 +36,7 @@ on early-init
     mount debugfs debugfs /sys/kernel/debug
     chmod 0755 /sys/kernel/debug
 
-  # Firmware and DSP aliases are installed in the read-only root image.
-    symlink /vendor/bt_firmware /bt_firmware
+  # Firmware, BT firmware and DSP aliases are installed in the read-only root image.
 
   # Change ownership of hw_recovery related nodes
     chown system graphics /sys/kernel/debug/dri/0/debug/dump
