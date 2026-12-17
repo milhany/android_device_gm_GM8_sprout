@@ -1,3 +1,7 @@
 # Legacy system-as-root symlink to /mnt/vendor/persist.
 # Label only the alias, not the contents of the persist partition.
 /persist    u:object_r:rootfs:s0
+
+# Root symlinks only; the mounted vendor files retain their own labels.
+/firmware    -l    u:object_r:rootfs:s0
+/dsp         -l    u:object_r:rootfs:s0

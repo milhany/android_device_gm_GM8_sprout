@@ -1,0 +1,4 @@
+# The legacy /persist/alarm path now traverses /mnt/vendor/persist.
+# Only permit searching parent directories; existing persist_alarm_file rules
+# govern access to alarm data. Do not grant access to other persist contents.
+allow poweroffalarm_app mnt_vendor_file:dir search;
