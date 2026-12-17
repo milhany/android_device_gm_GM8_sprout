@@ -455,11 +455,7 @@ on post-fs-data
     #Start move time data to /data/vendor once post-fs-data done
     start vendor.move_time_data
 
-service nqnfcinfo /system/vendor/bin/nqnfcinfo
-    class late_start
-    group nfc
-    user system
-    oneshot
+# nqnfcinfo: omitted; no executable in the GM8 vendor package.
 
 service iop /system/vendor/bin/iop
     class main
@@ -908,10 +904,7 @@ service mlid /vendor/bin/mlid
     group gps
     socket mlid stream 0666 gps gps
 
-service vendor.qdmastatsd /system/vendor/bin/qdmastatsd
-    class late_start
-    user system
-    group readproc system net_bw_stats radio vendor_rfs_shared
+# vendor.qdmastatsd: omitted; no executable in the GM8 vendor package.
 
 service loc_launcher /system/vendor/bin/loc_launcher
     class late_start
@@ -983,10 +976,7 @@ on property:sys.boot_completed=1
 on property:ro.vendor.ril.mbn_copy_completed=1
     write /data/vendor/radio/copy_complete 1
 
-service qvop-daemon /vendor/bin/qvop-daemon
-    class late_start
-    user system
-    group system drmrpc
+# qvop-daemon: omitted; no executable in the GM8 vendor package.
 
 service sdlog /system/bin/sdlog
     class late_start
@@ -1168,10 +1158,7 @@ service qseeproxydaemon /system/vendor/bin/qseeproxydaemon
     user system
     group system
 
-service esepmdaemon /system/vendor/bin/esepmdaemon
-    class core
-    user system
-    group nfc
+# esepmdaemon: omitted; no executable in the GM8 vendor package.
 
 on charger
     setprop persist.sys.usb.config mass_storage
@@ -1220,10 +1207,7 @@ on property:vendor.rild.libpath=*
 on property:ro.vendor.radio.noril=*
     setprop ro.radio.noril ${ro.vendor.radio.noril}
 
-service seemp_healthd /vendor/bin/seemp_healthd
-    class late_start
-    user system
-    group system
+# seemp_healthd: omitted; no executable in the GM8 vendor package.
 
 service power_off_alarm /vendor/bin/power_off_alarm
     class core
@@ -1245,12 +1229,7 @@ service vendor.hbtp /vendor/bin/hbtp_daemon
      capabilities SYS_NICE
      disabled
 
-service chre /vendor/bin/chre
-    class late_start
-    user system
-    group system
-    socket chre seqpacket 0660 root system
-    shutdown critical
+# chre: omitted; no executable in the GM8 vendor package.
 
 service bugreport /system/bin/dumpstate -d -p -B -z -o /data/user_de/0/com.android.shell/files/bugreports/bugreport
     class main

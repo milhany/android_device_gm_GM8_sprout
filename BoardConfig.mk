@@ -119,6 +119,9 @@ TARGET_USES_MEDIA_EXTENSIONS := true
 
 # Partitions
 BOARD_BUILD_SYSTEM_ROOT_IMAGE := true
+# The system-as-root image is read-only at runtime. Install the legacy path
+# in the image rather than trying to mkdir /persist during init.
+BOARD_ROOT_EXTRA_SYMLINKS += /mnt/vendor/persist:persist
 
 BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 3221225472

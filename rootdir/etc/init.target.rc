@@ -47,11 +47,8 @@ on fs
 
     mount_all /vendor/etc/fstab.qcom
 
-    # Legacy GM8 Qualcomm blobs still use /persist while Android 11 mounts the
-    # partition at /mnt/vendor/persist.  Bind the modern mount to the legacy
-    # path so calibration and regionalization data remain visible.
-    mkdir /persist 0771 root system
-    mount none /mnt/vendor/persist /persist bind
+    # /persist is provided by BOARD_ROOT_EXTRA_SYMLINKS. The fstab mount
+    # above supplies the same physical partition at /mnt/vendor/persist.
 
     chown root system /mnt/vendor/persist
     chmod 0771 /mnt/vendor/persist
