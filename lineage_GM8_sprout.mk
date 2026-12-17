@@ -24,6 +24,11 @@ else
 $(error GM8_sprout: GApps tree missing. Run device/gm/GM8_sprout/setup-gapps.sh from the Android source root before building)
 endif
 
+# Opt-in, source-staged Google applications. Keep the base MTG checkout intact.
+ifneq ($(wildcard vendor/gm8_google_full/gapps.mk),)
+$(call inherit-product, vendor/gm8_google_full/gapps.mk)
+endif
+
 # Device-specific applications not supplied by the common phone profile.
 PRODUCT_PACKAGES += \
     Snap \
