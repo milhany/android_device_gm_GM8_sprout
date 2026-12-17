@@ -4,8 +4,12 @@ The base MindTheGapps Android 11 tree is unchanged. The independently staged
 extension imports 12 signed APKs from the user's pinned eleven checkout.
 No Google APKs are redistributed in this device repository. The archive is a
 third-party mirror: signature verification is not independent proof of every
-app's provenance. Use only Google apps you are authorized to include, and
-compare signer identities with trusted Google/stock APKs before release.
+app's provenance. Google Phone's own signer is pinned to the independently
+published SHA-256 certificate fingerprint, rather than comparing against the
+unrelated GMS/Play Store signer. The optional --dialer-reference verifies it
+against a trusted stock/Play Store APK. Use only Google apps you are authorized
+to include, and compare signer identities with trusted Google/stock APKs
+before release.
 
 From the Android source root:
 

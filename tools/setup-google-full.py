@@ -11,6 +11,10 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 PIN = "6efebbd3f4e678376a931e8a4140dce6af0388fc"
+# Google Phone uses its own signing key, not the GMS/Play Store signing key.
+# Independently published fingerprint:
+# https://www.apkmirror.com/apk/google-inc/google-phone/phone-by-google-231-0-952419094-release/
+DIALER_CERT = "e2d049f3a01192f620b1240615fa8c13badc553c22bc6fddfca45c84d8fc545d"
 # Module, archive subdirectory, package ID, privileged, required module.
 APPS = [
     ("GM8GoogleDialer", "privileged_apps/GoogleDialer/GoogleDialer.apk", "com.google.android.dialer", True, "com.google.android.dialer.support"),
@@ -155,7 +159,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=pathlib.Path, help="pinned RePixelExperience eleven sparse checkout")
     p.add_argument("--root", type=pathlib.Path, default=pathlib.Path.cwd())
-    p.add_argument("--dialer-reference", type=pathlib.Path, help="independently trusted Google Phone APK if its signer differs from the existing core")
+    p.add_argument("--dialer-reference", type=pathlib.Path, help="optional independently trusted Google Phone APK to confirm the pinned Phone signer")
     args = p.parse_args()
     root, source = args.root.resolve(), args.source.resolve()
     if not (root/"build/make/core/app_prebuilt_internal.mk").is_file():
@@ -185,13 +189,12 @@ def main():
             core_ids.add(metadata(aapt, apk))
     if core_ids.intersection(a[2] for a in APPS):
         raise RuntimeError(f"Duplicate existing Google package IDs: {core_ids.intersection(a[2] for a in APPS)}")
-    refs = [core/"arm64/proprietary/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk",
-            common/"priv-app/Phonesky/Phonesky.apk"]
+    reference = {DIALER_CERT}
     if args.dialer_reference:
         if metadata(aapt, args.dialer_reference) != "com.google.android.dialer":
             raise RuntimeError("Reference is not Google Phone")
-        refs.append(args.dialer_reference)
-    reference = set().union(*(certificates(signer, ref, False) for ref in refs))
+        if certificates(signer, args.dialer_reference, False) != reference:
+            raise RuntimeError("Trusted reference does not match the pinned Google Phone signer")
     dest = root/"vendor/gm8_google_full"
     with tempfile.TemporaryDirectory(prefix=".gm8-google-full-", dir=root/"vendor") as tmp:
         stage = pathlib.Path(tmp)/"payload"
@@ -211,8 +214,8 @@ def main():
             if actual != pkg:
                 raise RuntimeError(f"{module}: expected {pkg}, got {actual}")
             certs[module] = certificates(signer, out)
-            if privileged and not certs[module].issubset(reference):
-                raise RuntimeError(f"Unexpected privileged Dialer signer {certs[module]}; supply a trusted stock/Play Store Dialer APK as --dialer-reference")
+            if privileged and certs[module] != reference:
+                raise RuntimeError(f"Unexpected privileged Dialer signer {certs[module]}; expected pinned Google Phone signer {DIALER_CERT}")
             digest = sha(out)
             sums.append(f"{digest}  apks/{out.name}")
             total += out.stat().st_size
