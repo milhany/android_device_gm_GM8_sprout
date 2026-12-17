@@ -127,16 +127,57 @@ def check_chrome(aapt, stage, certs):
         return
     raise RuntimeError("Chrome has no expected Trichrome static library declaration")
 
+def component_attr(block, name):
+    match = re.search(r'^\s*A: android:' + re.escape(name) + r'\([^)]*\)="([^"]+)"', block, re.M)
+    return match[1] if match else None
+
+def component_boolean(block, name):
+    # The first matching attribute is on the component itself in aapt1 xmltree.
+    match = re.search(r"^\s*A: android:" + re.escape(name) +
+                      r"\([^)]*\)=\(type 0x12\)(0x[0-9a-fA-F]+|\d+)", block, re.M)
+    return bool(int(match[1], 0)) if match else None
+
+def exported_component(block):
+    if component_boolean(block, "enabled") is False:
+        return False
+    exported = component_boolean(block, "exported")
+    # Android 11 defaults exported to true for activities with intent filters.
+    return exported is True or (exported is None and "E: intent-filter" in block)
+
 def check_dialer(aapt, stage):
     manifest = run(aapt, "dump", "xmltree", stage/"apks/GM8GoogleDialer.apk", "AndroidManifest.xml")
-    activity = "com.google.android.dialer.extensions.GoogleDialtactsActivity"
+    # The actual pinned R APK declares this exported compatibility alias, not
+    # necessarily the older class name present in later GApps overlays.
+    activity = "com.google.android.apps.dialer.extensions.GoogleDialtactsActivity"
     incall = "com.android.incallui.InCallServiceImpl"
-    activities = [b for tag in ("activity", "activity-alias") for b in xml_block(manifest, tag)]
-    if not any(f'="{activity}"' in b and 'android.intent.action.DIAL' in b for b in activities):
-        raise RuntimeError("Expected Google Dialer ACTION_DIAL entry not found")
-    if not any(f'="{incall}"' in b and "android.permission.BIND_INCALL_SERVICE" in b
-               and "android.telecom.InCallService" in b for b in xml_block(manifest, "service")):
-        raise RuntimeError("Expected Google InCallService component not found")
+    real_activities = list(xml_block(manifest, "activity"))
+    aliases = list(xml_block(manifest, "activity-alias"))
+    all_activities = real_activities + aliases
+    alias = next((b for b in aliases if component_attr(b, "name") == activity), None)
+    if not alias or not exported_component(alias):
+        raise RuntimeError("Expected exported Google Phone compatibility alias not found")
+    target = component_attr(alias, "targetActivity")
+    if not target or not any(component_attr(b, "name") == target and
+                             component_boolean(b, "enabled") is not False for b in real_activities):
+        raise RuntimeError(f"Google Phone alias target is not a declared enabled activity: {target}")
+    # Telecom uses the explicit alias. The package's ACTION_DIAL intent filter
+    # can instead be on its target or a separate exported activity/alias.
+    dial_handlers = [component_attr(b, "name") for b in all_activities
+                     if exported_component(b) and '"android.intent.action.DIAL"' in b]
+    if not dial_handlers:
+        raise RuntimeError("Google Phone has no exported ACTION_DIAL handler")
+    services = list(xml_block(manifest, "service"))
+    service = next((b for b in services if component_attr(b, "name") == incall), None)
+    if (not service or not exported_component(service)
+            or component_attr(service, "permission") != "android.permission.BIND_INCALL_SERVICE"
+            or '"android.telecom.InCallService"' not in service
+            or '"android.telecom.IN_CALL_SERVICE_UI"' not in service
+            or component_boolean(service, "directBootAware") is not True):
+        raise RuntimeError("Expected exported direct-boot-aware Google InCallService not found")
+    if not any(exported_component(b) and '"android.intent.action.MAIN"' in b
+               and '"android.intent.category.LAUNCHER"' in b for b in all_activities):
+        print("WARN: manifest has no clearly exported launcher entry; verify Google Phone icon on hardware")
+    print(f"Google Phone alias: {activity} -> {target}; ACTION_DIAL handlers: {', '.join(dial_handlers)}")
     return activity, incall
 
 def write_overlay(stage, activity, incall):

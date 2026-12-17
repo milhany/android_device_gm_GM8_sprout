@@ -30,7 +30,7 @@ existing GMS/GSF/Play Store, Setup Wizard, Launcher, Dolby, AOSP WebView,
 Telephony and Telecom. Google Phone replaces AOSP Dialer; Google Contacts
 replaces only Contacts UI, not the content provider. Google Messages is set
 as default through framework configuration. The overlay verifies and sets
-the Google Dialer main activity and InCallService names in Telecom.
+the Google Dialer exported compatibility alias (com.google.android.apps.dialer.extensions.GoogleDialtactsActivity) and direct-boot-aware InCallService names in Telecom. The alias itself need not declare ACTION_DIAL: its target must exist, and an enabled/exported activity in the same package must handle ACTION_DIAL.
 The normal/emergency system dialer is thereby changed, not just the user
 role. Do not ship before testing lockscreen access, ordinary incoming and
 outgoing calls, in-call controls, role resolution and emergency-call routing
